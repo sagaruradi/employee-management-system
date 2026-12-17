@@ -1,0 +1,10 @@
+CREATE DATABASE IF NOT EXISTS employee_management CHARACTER SET utf8mb4;
+USE employee_management;
+
+CREATE TABLE IF NOT EXISTS employees (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(150) NOT NULL UNIQUE,
+    department VARCHAR(60) NOT NULL,
+    salary DECIMAL(12,2) NOT NULL CHECK (salary > 0)
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
