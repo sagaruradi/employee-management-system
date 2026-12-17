@@ -1,5 +1,15 @@
 # Test results
 
+## Pre-publication review on 17 December 2026
+
+On Windows, a clean export of commit `b335327` was built with Java 17, an empty Maven dependency cache and MySQL 8.4.8. Both SQL scripts ran through the MySQL client. The application and tests used an account with SELECT, INSERT, UPDATE, DELETE and CREATE TEMPORARY TABLES privileges on the review database.
+
+With `EMS_RUN_TESTS=true`, `mvn -B -ntp clean package` completed in 34.202 seconds. All six tests ran with zero failures, errors or skips. The console reported a duplicate email and returned no matches for the SQL-like department input.
+
+The duplicate insert consumed ID 4, so an initial scripted search for 4 missed the newly assigned ID 5. The [README walkthrough](README.md) uses a separate fresh database. The menu added and retrieved ID 4, updated the department and salary, filtered Engineering, deleted ID 4 and confirmed it was missing. The final count was three. The screenshots show live xterm.js sessions and a filtered view of the saved Maven log.
+
+## Original development run
+
 Run on 17 December 2026 on Windows with Corretto JDK 17.0.21, Maven 3.9.11, Connector/J 8.4.0 and a private MySQL Community Server 8.4.8 instance on 127.0.0.1 port 33761. Both SQL files were executed through the MySQL client. The server was shut down after testing.
 
 ## Console run

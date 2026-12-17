@@ -14,7 +14,7 @@ A Java 17 console app for maintaining a small employee directory in MySQL. It us
 | 6 | Filter by department | `engineering` matches `Engineering` |
 | 0 | Exit | Closes the connection |
 
-The console rejects blank or oversized text, malformed email addresses, nonpositive IDs and invalid salary amounts. MySQL enforces unique emails. JDBC prepared statements bind all employee input as values.
+The console checks text lengths, basic email format, positive IDs and salary precision. MySQL enforces unique emails. JDBC prepared statements bind employee input as values.
 
 ## Run locally
 
@@ -50,11 +50,11 @@ For everyday use, choose a local MySQL account with SELECT, INSERT, UPDATE and D
 
 ### 2. Configure the current terminal
 
-PowerShell 7 on Windows
+Windows PowerShell 5.1 or PowerShell 7
 
 ```powershell
 $env:EMS_DB_USER = Read-Host 'MySQL username'
-$env:EMS_DB_PASSWORD = Read-Host 'MySQL password' -MaskInput
+$env:EMS_DB_PASSWORD = [System.Net.NetworkCredential]::new('', (Read-Host 'MySQL password' -AsSecureString)).Password
 ```
 
 Bash on Linux or macOS
@@ -89,7 +89,23 @@ Employee ID> 4
 #4 | Tara Sen | tara@example.com | QA | 31000.25
 ```
 
-Use the actual ID shown on your screen. IDs can have gaps. Amounts use a decimal point for input. The application assumes one consistent currency and pay period for all rows.
+Use the actual ID shown on your screen. Even a rejected duplicate email can leave a gap in the ID sequence. Enter salaries with a decimal point. The application assumes one consistent currency and pay period for all rows.
+
+## Terminal walkthrough
+
+The screenshots show separate menu sessions on the same MySQL database. Each session reads the changes saved by the previous one.
+
+**List, add and search.** Choice 2 shows the three sample rows. Choice 1 adds Tara Sen and choice 3 retrieves her by the generated ID.
+
+![Employee 4 added and found in QA with salary 31000.25](docs/screenshots/create-read.png)
+
+**Update and filter.** Choice 4 moves Tara to Engineering. Choice 6 lists the three matching employees and shows her new salary.
+
+![Engineering filter includes Tara with salary 33000.00](docs/screenshots/update-filter.png)
+
+**Delete and verify.** After confirmation, another search for the same ID returns no employee.
+
+![Deletion confirmed and a subsequent search reports employee not found](docs/screenshots/delete-search.png)
 
 ## How the pieces fit
 
@@ -120,6 +136,10 @@ Remove-Item Env:EMS_RUN_TESTS
 ```
 
 In Bash use `EMS_RUN_TESTS=true mvn clean package`. Without the flag all six database tests are **skipped**. Check the counts in Maven output or `target/surefire-reports`. Each test uses a fresh temporary copy of the table structure on its own MySQL connection. Use a development database.
+
+The Maven summary below shows a run with database tests enabled. The terminal filters the build log to show the test counts and build status.
+
+![Maven build successful with six tests and no failures, errors or skips](docs/screenshots/maven-tests.png)
 
 See [test results](TEST_RESULTS.md) for the recorded run and [the learning guide](LEARNING_GUIDE.md) for a code walkthrough and 30 interview questions.
 
